@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+            http://www.liquibase.org/xml/ns/dbchangelog-ext
+            https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <changeSet id="create-payments-collection" author="kharlamova">
+        <ext:createCollection collectionName="payments"/>
+    </changeSet>
+
+    <changeSet id="payments-schema" author="kharlamova">
+
+        <ext:runCommand>
+            <ext:command>
+                {
+                "collMod":"payments",
+                "validator":{
+                "$jsonSchema":{
+                "bsonType":"object",
+                "required":[
+                "order_id",
+                "user_id",
+                "status",
+                "timestamp",
+                "payment_amount"
+                ],
+                "properties":{
+
+                "order_id":{
+                "bsonType":"long"
+                },
+
+                "user_id":{
+                "bsonType":"long"
+                },
+
+                "status":{
+                "bsonType":"string"
+                },
+
+                "timestamp":{
+                "bsonType":"date"
+                },
+
+                "payment_amount":{
+                "bsonType":"decimal"
+                }
+
+                }
+                }
+                }
+                }
+            </ext:command>
+        </ext:runCommand>
+
+    </changeSet>
+
+    <changeSet id="index-order-id" author="kharlamova">
+        <ext:createIndex
+                collectionName="payments"
+                keys="{order_id:1}"
+                options="{name:'idx_order_id'}"/>
+    </changeSet>
+
+    <changeSet id="index-user-id" author="kharlamova">
+        <ext:createIndex
+                collectionName="payments"
+                keys="{user_id:1}"
+                options="{name:'idx_user_id'}"/>
+    </changeSet>
+
+    <changeSet id="index-status" author="kharlamova">
+        <ext:createIndex
+                collectionName="payments"
+                keys="{status:1}"
+                options="{name:'idx_status'}"/>
+    </changeSet>
+
+    <changeSet id="index-timestamp" author="kharlamova">
+        <ext:createIndex
+                collectionName="payments"
+                keys="{timestamp:-1}"
+                options="{name:'idx_timestamp'}"/>
+    </changeSet>
+
+</databaseChangeLog>
