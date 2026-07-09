@@ -1,10 +1,12 @@
 package com.kharlamova.payment_service.service.impl;
 
+import com.kharlamova.payment_service.client.OrderClient;
 import com.kharlamova.payment_service.client.RandomNumberClient;
 import com.kharlamova.payment_service.dto.PaymentDto;
 import com.kharlamova.payment_service.dto.PaymentResponse;
 import com.kharlamova.payment_service.entity.Payment;
 import com.kharlamova.payment_service.entity.PaymentStatus;
+import com.kharlamova.payment_service.kafka.PaymentEventProducer;
 import com.kharlamova.payment_service.mapper.PaymentMapper;
 import com.kharlamova.payment_service.repository.PaymentRepository;
 import com.kharlamova.payment_service.service.PaymentService;
@@ -24,8 +26,14 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final RandomNumberClient randomNumberClient;
 
+    private final PaymentEventProducer paymentEventProducer;
+
+    private final OrderClient orderClient;
+
     @Override
     public PaymentResponse createPayment(PaymentDto paymentDto) {
+        orderClient.checkOrderExists(paymentDto.getOrderId());
+
         Payment payment = paymentMapper.makePayment(paymentDto);
 
         Integer randomNumber = randomNumberClient.getRandomNumber();
@@ -39,6 +47,8 @@ public class PaymentServiceImpl implements PaymentService {
         payment.setTimesTamp(Instant.now());
 
         paymentRepository.save(payment);
+
+        paymentEventProducer.sendCreatePaymentEvent(payment);
 
         return paymentMapper.makePaymentResponse(payment);
     }
