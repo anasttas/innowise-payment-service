@@ -20,11 +20,7 @@ public class OrderClient {
                     orderServiceUrl + "/orders/" + orderId,
                     Object.class
             );
-
-            System.out.println(orderServiceUrl + "/orders/" + orderId);
         } catch (Exception e) {
-            System.out.println(orderServiceUrl + "/orders/" + orderId);
-
             throw new OrderNotFoundException("Order not found: " + orderId);
         }
     }
