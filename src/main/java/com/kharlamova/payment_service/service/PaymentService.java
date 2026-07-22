@@ -1,7 +1,9 @@
 package com.kharlamova.payment_service.service;
 
+import com.kharlamova.payment_service.dto.AskDto;
 import com.kharlamova.payment_service.dto.PaymentDto;
 import com.kharlamova.payment_service.dto.PaymentResponse;
+import com.kharlamova.payment_service.dto.UpdatePaymentDto;
 import com.kharlamova.payment_service.entity.PaymentStatus;
 
 import java.math.BigDecimal;
@@ -16,4 +18,8 @@ public interface PaymentService {
     BigDecimal getTotalAmountByUserId(Long userId, Instant timeFrom, Instant timeTo);
 
     BigDecimal getTotalAmount(Instant timeFrom, Instant timeTo);
+
+    AskDto deletePayment(String paymentId);
+
+    PaymentResponse updatePayment(String id, UpdatePaymentDto paymentDto);
 }

@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
 
@@ -21,6 +23,7 @@ public class PaymentDto {
     @NotNull(message = "User id should not be null")
     private Long userId;
 
+    @Field(targetType = FieldType.DECIMAL128)
     @NotNull(message = "Payment amount id should not be null")
     private BigDecimal paymentAmount;
 }

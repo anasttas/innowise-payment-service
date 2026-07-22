@@ -2,10 +2,13 @@ package com.kharlamova.payment_service.service.impl;
 
 import com.kharlamova.payment_service.client.OrderClient;
 import com.kharlamova.payment_service.client.RandomNumberClient;
+import com.kharlamova.payment_service.dto.AskDto;
 import com.kharlamova.payment_service.dto.PaymentDto;
 import com.kharlamova.payment_service.dto.PaymentResponse;
+import com.kharlamova.payment_service.dto.UpdatePaymentDto;
 import com.kharlamova.payment_service.entity.Payment;
 import com.kharlamova.payment_service.entity.PaymentStatus;
+import com.kharlamova.payment_service.exception.PaymentNotFoundException;
 import com.kharlamova.payment_service.kafka.PaymentEventProducer;
 import com.kharlamova.payment_service.mapper.PaymentMapper;
 import com.kharlamova.payment_service.repository.PaymentRepository;
@@ -38,13 +41,13 @@ public class PaymentServiceImpl implements PaymentService {
 
         Integer randomNumber = randomNumberClient.getRandomNumber();
 
-        if(randomNumber % 2==0)
+        if(randomNumber % 2 == 0)
         {
             payment.setStatus(PaymentStatus.SUCCESS);
         } else {
             payment.setStatus(PaymentStatus.FAILED);
         }
-        payment.setTimesTamp(Instant.now());
+        payment.setTimestamp(Instant.now());
 
         paymentRepository.save(payment);
 
@@ -75,6 +78,18 @@ public class PaymentServiceImpl implements PaymentService {
     public List<PaymentResponse> getPayments(Long userId, Long orderId, PaymentStatus status) {
         List<Payment> payments;
 
+        int filters = 0;
+
+        if (userId != null) filters++;
+        if (orderId != null) filters++;
+        if (status != null) filters++;
+
+        if (filters > 1) {
+            throw new IllegalArgumentException(
+                    "Only one filter can be specified: userId, orderId or status"
+            );
+        }
+
         if (userId != null) {
             payments = paymentRepository.findAllByUserId(userId);
         } else if (orderId != null) {
@@ -88,5 +103,29 @@ public class PaymentServiceImpl implements PaymentService {
         return payments.stream()
                 .map(paymentMapper::makePaymentResponse)
                 .toList();
+    }
+
+    @Override
+    public AskDto deletePayment(String paymentId) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new PaymentNotFoundException("Payment not found"));
+
+        paymentRepository.deleteById(paymentId);
+
+        return AskDto.makeDefault(true);
+    }
+
+    @Override
+    public PaymentResponse updatePayment(String id, UpdatePaymentDto paymentDto) {
+        Payment payment = paymentRepository.findById(id)
+                .orElseThrow(() -> new PaymentNotFoundException("Payment not found"));
+
+        payment.setStatus(paymentDto.getStatus());
+
+        paymentRepository.save(payment);
+
+        paymentEventProducer.sendCreatePaymentEvent(payment);
+
+        return paymentMapper.makePaymentResponse(payment);
     }
 }
