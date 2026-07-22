@@ -19,7 +19,7 @@ public class PaymentResponse {
 
     private PaymentStatus status;
 
-    private Instant timesTamp;
+    private Instant timestamp;
 
     private BigDecimal paymentAmount;
 }

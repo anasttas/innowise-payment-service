@@ -27,7 +27,7 @@ public class Payment {
     private PaymentStatus status;
 
     @Field("timestamp")
-    private Instant timesTamp;
+    private Instant timestamp;
 
     @Field("payment_amount")
     private BigDecimal paymentAmount;

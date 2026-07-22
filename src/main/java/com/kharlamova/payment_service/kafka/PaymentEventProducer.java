@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.ExecutionException;
+
 @Component
 @RequiredArgsConstructor
 public class PaymentEventProducer {
@@ -26,7 +28,7 @@ public class PaymentEventProducer {
                 payment.getUserId(),
                 payment.getStatus(),
                 payment.getPaymentAmount(),
-                payment.getTimesTamp()
+                payment.getTimestamp()
         );
 
         try {
@@ -36,9 +38,24 @@ public class PaymentEventProducer {
                     createPaymentTopic,
                     payment.getOrderId().toString(),
                     message
-            );
+            ).get();
+
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Failed to serialize CREATE_PAYMENT event", e);
+            throw new IllegalStateException(
+                    "Failed to serialize CREATE_PAYMENT event",
+                    e
+            );
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Kafka send interrupted",
+                    e
+            );
+        } catch (ExecutionException e) {
+            throw new IllegalStateException(
+                    "Failed to publish CREATE_PAYMENT event",
+                    e
+            );
         }
     }
 }
